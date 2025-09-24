@@ -1,0 +1,138 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+class Ch6BlocDetailsScreen extends StatelessWidget {
+  const Ch6BlocDetailsScreen({super.key});
+
+  get state => null;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('BLoC & Cubit'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_rounded),
+          onPressed: () => context.pop(),
+        ),
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          _header(text, color),
+          const SizedBox(height: 20),
+          _card(text, color, 'Principles', [
+            'Unidirectional data flow via events -> state.',
+            'Cubit for simple state (functions) without events.',
+            'Separation of concerns with presentation and business logic.',
+          ]),
+          const SizedBox(height: 12),
+          _example(text, color, 'Cubit example (pseudocode)', '''
+class CounterCubit extends Cubit<int> { CounterCubit(): super(0); void inc()=> emit(state+1); }
+BlocBuilder<CounterCubit, int>(builder: (_, state)=> Row(children:[Text('$state'), IconButton(onPressed: ()=> context.read<CounterCubit>().inc(), icon: Icon(Icons.add))]));
+'''),
+          const SizedBox(height: 12),
+          _links(context, text, color), const SizedBox(height: 12),
+          _card(text, color, 'Best practices', [
+            'Keep states immutable; use sealed classes for complex states.',
+            'Use repository/services to isolate I/O and side effects.',
+            'Test blocs/cubits with unit tests for transitions.',
+          ]),
+        ]),
+      ),
+    );
+  }
+
+  Widget _header(TextTheme text, ColorScheme color) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(colors: [color.primary.withOpacity(0.25), color.primaryContainer.withOpacity(0.65)]),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(children: [
+        Container(width: 44, height: 44, decoration: BoxDecoration(color: color.onPrimaryContainer.withOpacity(0.12), borderRadius: BorderRadius.circular(12)), child: Icon(Icons.bolt_outlined, color: color.onPrimaryContainer, size: 24)),
+        const SizedBox(width: 12),
+        Expanded(child: Text('Event-driven approach', style: text.titleLarge?.copyWith(color: color.onPrimaryContainer, fontWeight: FontWeight.w800))),
+      ]),
+    );
+  }
+
+  Widget _card(TextTheme text, ColorScheme color, String title, List<String> bullets) {
+    return Card(
+      elevation: 2,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title, style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: color.primary)),
+          const SizedBox(height: 8),
+          ...bullets.map((b) => Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Icon(Icons.check_circle, color: color.primary, size: 18),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(b, style: text.bodyMedium?.copyWith(color: color.onSurface.withOpacity(0.9)))),
+                ]),
+              )),
+        ]),
+      ),
+    );
+  }
+
+  Widget _example(TextTheme text, ColorScheme color, String title, String code) {
+    return Card(
+      elevation: 2,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title, style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: color.primary)),
+          const SizedBox(height: 8),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: color.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: color.outline.withOpacity(0.3)),
+            ),
+            child: SelectableText(code, style: text.bodySmall?.copyWith(fontFamily: 'monospace', color: color.onSurface)),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  Widget _links(BuildContext context, TextTheme text, ColorScheme color) {
+    final entries = <MapEntry<String, String>>[
+      const MapEntry('BLoC vs Cubit', '/chapter/6/bloc/compare'),
+      const MapEntry('Streams, Events, States', '/chapter/6/bloc/streams'),
+      const MapEntry('Testing Blocs & Cubits', '/chapter/6/bloc/testing'),
+    ];
+    return Card(
+      elevation: 1,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Deep dives', style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: color.primary)),
+          const SizedBox(height: 8),
+          ...entries.map((e) => Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: InkWell(
+                  onTap: () => GoRouter.of(context).push(e.value),
+                  child: Row(children: [
+                    Icon(Icons.link, size: 18, color: color.primary),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text(e.key, style: text.bodyMedium)),
+                  ]),
+                ),
+              )),
+        ]),
+      ),
+    );
+  }
+}
+
+
